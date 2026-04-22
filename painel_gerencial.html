@@ -1,0 +1,520 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Gerencial Premium</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#07111f;
+  color:#fff;
+}
+
+.container {
+  display:flex;
+}
+
+.sidebar {
+  width:240px;
+  background:#081220;
+  padding:20px;
+  height:100vh;
+}
+
+.sidebar h2 {
+  font-size:16px;
+  margin-bottom:20px;
+}
+
+.sidebar a {
+  display:block;
+  color:#ccc;
+  margin:10px 0;
+  text-decoration:none;
+}
+
+.sidebar a:hover {
+  color:#fff;
+}
+
+.content {
+  flex:1;
+  padding:20px;
+}
+
+.card {
+  background:#132540;
+  padding:20px;
+  margin-bottom:20px;
+  border-radius:12px;
+}
+
+.kpis {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+
+.kpi {
+  background:#1c355a;
+  padding:15px;
+  border-radius:10px;
+}
+
+.kpi h3 {
+  margin:0;
+  font-size:13px;
+  color:#aaa;
+}
+
+.kpi span {
+  font-size:26px;
+  font-weight:bold;
+}
+
+input, select {
+  padding:8px;
+  margin-bottom:10px;
+  width:200px;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+}
+
+th, td {
+  padding:8px;
+  border-bottom:1px solid #333;
+  font-size:12px;
+}
+
+th {
+  color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+<h2>Dashboard</h2>
+<a href="#">Overview</a>
+<a href="#">Tracker</a>
+<a href="#">Sinistros</a>
+<a href="#">Demurrage</a>
+</div>
+
+<div class="content">
+
+<div class="card">
+<h1>Painel Gerencial</h1>
+<p>Versão premium estilo web dashboard</p>
+</div>
+
+<div class="kpis">
+<div class="kpi"><h3>Total</h3><span id="total"></span></div>
+<div class="kpi"><h3>Embarcados</h3><span id="shipped"></span></div>
+<div class="kpi"><h3>Entregues</h3><span id="delivered"></span></div>
+<div class="kpi"><h3>Sinistros</h3><span id="incidents"></span></div>
+</div>
+
+<div class="card">
+<h2>Tracker</h2>
+
+<input id="search" placeholder="Buscar...">
+<select id="filter">
+<option value="">Todos</option>
+<option value="Transit">Transit</option>
+<option value="Delivered">Delivered</option>
+<option value="Pending">Pending</option>
+</select>
+
+<table>
+<thead>
+<tr>
+<th>Navio</th>
+<th>Shipment</th>
+<th>Container</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="table"></tbody>
+</table>
+</div>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Painel Gerencial Premium</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#07111f; --bg2:#0b1729; --panel:#0f1c2f; --panel2:#132540; --line:rgba(255,255,255,.08);
+  --text:#eef4ff; --muted:#96aac6; --blue:#53a7ff; --violet:#7f61ff; --green:#18c37e; --amber:#ffb648;
+}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);
+background:radial-gradient(circle at 10% 0%, rgba(83,167,255,.18), transparent 28%),
+radial-gradient(circle at 90% 15%, rgba(127,97,255,.12), transparent 24%),linear-gradient(180deg,#06101d 0%,#081423 100%);}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{padding:24px;border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(5,11,20,.88),rgba(11,23,41,.92))}
+.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--violet));font-weight:800}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:22px}.brand h1{font-size:18px;margin:0}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.nav a{display:block;padding:12px 14px;border-radius:12px;color:#d4e4fb;text-decoration:none}.nav a:hover{background:rgba(255,255,255,.05)}
+.content{padding:24px}.shell{max-width:1540px;margin:0 auto}
+.card{background:rgba(15,28,47,.82);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.35);margin-bottom:18px}
+.hero{display:grid;grid-template-columns:1.3fr .9fr;gap:18px}.hero h2{font-size:36px;margin:12px 0 10px}.muted{color:var(--muted);line-height:1.6}
+.pill{display:inline-flex;padding:8px 12px;border-radius:999px;background:rgba(83,167,255,.10);border:1px solid rgba(83,167,255,.22);color:#c6ddff;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.hero-side{display:grid;grid-template-columns:1fr 1fr;gap:16px}.stat{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:20px;padding:20px}.stat .label{color:var(--muted);font-size:12px;text-transform:uppercase}.stat .value{font-size:30px;font-weight:800;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.kpi{position:relative;overflow:hidden}.kpi .label{color:var(--muted);font-size:13px}.kpi .value{font-size:38px;font-weight:800;margin-top:10px}.kpi .meta{margin-top:12px;color:#bbd0ed;font-size:12px}
+.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.flow .step{padding:18px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid var(--line)} .step .s{color:var(--muted);font-size:11px;text-transform:uppercase}.step .n{font-size:30px;font-weight:800;margin-top:10px}.step .t{margin-top:8px;color:#dce8fb;font-size:14px;min-height:38px}
+.bar-list{display:flex;flex-direction:column;gap:14px}.bar-row{display:grid;grid-template-columns:220px 1fr 56px;gap:12px;align-items:center}.bar-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar-track{height:12px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden}.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--violet))}.bar-value{text-align:right;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px} input,select{min-width:210px;padding:12px 14px;border-radius:14px;color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--line);outline:none}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.02);max-height:520px}
+table{width:100%;border-collapse:collapse} th,td{padding:12px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;font-size:13px;white-space:nowrap} th{position:sticky;top:0;background:rgba(11,23,41,.97);color:#c7d9f3}
+@media (max-width:1180px){.app{grid-template-columns:1fr}.hero,.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.kpis,.hero-side,.flow{grid-template-columns:1fr}.bar-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">CC</div>
+      <div><h1>Painel Gerencial</h1><p>HTML premium com leitura local da planilha</p></div>
+    </div>
+    <nav class="nav">
+      <a href="#overview">Overview</a>
+      <a href="#flow">Fluxo</a>
+      <a href="#tracker">Tracker</a>
+      <a href="#sinistros">Sinistros</a>
+      <a href="#demurrage">Demurrage</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <div class="shell">
+      <section class="hero" id="overview">
+        <div class="card">
+          <span class="pill">Versão pronta para usar</span>
+          <h2 id="projectName">Painel Gerencial Premium</h2>
+          <p class="muted">Abra este HTML no navegador e selecione sua planilha Excel. O painel lê as abas <strong>Painel Ops</strong>, <strong>Control</strong>, <strong>Sinistros</strong> e <strong>Demurrage</strong> e monta o dashboard automaticamente.</p>
+          <div class="controls" style="margin-top:18px">
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm">
+          </div>
+          <p class="muted" id="statusMsg">Selecione o arquivo Excel para carregar os dados.</p>
+        </div>
+        <div class="hero-side">
+          <div class="card stat"><div class="label">Entregues na obra</div><div class="value" id="heroDelivered">—</div></div>
+          <div class="card stat"><div class="label">Finalizados</div><div class="value" id="heroFinalized">—</div></div>
+          <div class="card stat"><div class="label">Sinistros</div><div class="value" id="heroIncidents">—</div></div>
+          <div class="card stat"><div class="label">Demurrage total</div><div class="value" id="heroDemurrage">—</div></div>
+        </div>
+      </section>
+
+      <section class="kpis">
+        <div class="card kpi"><div class="label">Projeto total</div><div class="value" id="kProject">—</div><div class="meta">Escopo consolidado</div></div>
+        <div class="card kpi"><div class="label">Pendentes de embarque</div><div class="value" id="kPending">—</div><div class="meta">Ainda não embarcados</div></div>
+        <div class="card kpi"><div class="label">Embarcados</div><div class="value" id="kShipped">—</div><div class="meta">Etapa marítima iniciada</div></div>
+        <div class="card kpi"><div class="label">Chegada confirmada Pecém</div><div class="value" id="kPecem">—</div><div class="meta">Marco logístico</div></div>
+      </section>
+
+      <section class="card" id="flow">
+        <h3>Fluxo operacional</h3>
+        <p class="muted">Etapas principais do processo.</p>
+        <div class="flow">
+          <div class="step"><div class="s">Agenciamento</div><div class="t">Origem / Exportador</div><div class="n" id="fOrigin">—</div></div>
+          <div class="step"><div class="s">Agenciamento</div><div class="t">Shanghai aguardando embarque</div><div class="n" id="fShanghai">—</div></div>
+          <div class="step"><div class="s">Marítimo</div><div class="t">Navegando</div><div class="n" id="fSailing">—</div></div>
+          <div class="step"><div class="s">Chegada</div><div class="t">Chegada confirmada Pecém</div><div class="n" id="fPecem">—</div></div>
+          <div class="step"><div class="s">Desembaraço</div><div class="t">Em desembaraço</div><div class="n" id="fCustProcessing">—</div></div>
+          <div class="step"><div class="s">Desembaraço</div><div class="t">Processos liberados</div><div class="n" id="fCustReleased">—</div></div>
+          <div class="step"><div class="s">Coleta</div><div class="t">Aguardando agendamento</div><div class="n" id="fAwaiting">—</div></div>
+          <div class="step"><div class="s">Coleta</div><div class="t">Coleta agendada</div><div class="n" id="fScheduled">—</div></div>
+          <div class="step"><div class="s">Transporte</div><div class="t">Em trânsito cheio</div><div class="n" id="fFullTransit">—</div></div>
+          <div class="step"><div class="s">Transporte</div><div class="t">Veículos na planta</div><div class="n" id="fPlant">—</div></div>
+          <div class="step"><div class="s">Entrega</div><div class="t">Containers entregues na obra</div><div class="n" id="fWorksite">—</div></div>
+          <div class="step"><div class="s">Encerramento</div><div class="t">Vazios devolvidos / finalizados</div><div class="n" id="fReturned">—</div></div>
+        </div>
+      </section>
+
+      <section class="grid2">
+        <div class="card">
+          <h3>Localizações</h3>
+          <div class="bar-list" id="locationBars"></div>
+        </div>
+        <div class="card">
+          <h3>Transportadoras</h3>
+          <div class="bar-list" id="transporterBars"></div>
+        </div>
+      </section>
+
+      <section class="grid2">
+        <div class="card">
+          <h3>Status de desembaraço</h3>
+          <div class="bar-list" id="customsBars"></div>
+        </div>
+        <div class="card">
+          <h3>Status geral</h3>
+          <div class="bar-list" id="generalBars"></div>
+        </div>
+      </section>
+
+      <section class="card" id="tracker">
+        <h3>Tracker operacional detalhado</h3>
+        <div class="controls">
+          <input id="searchInput" placeholder="Buscar shipment, container, navio..." />
+          <select id="carrierFilter"><option value="">Todas as transportadoras</option></select>
+          <select id="locationFilter"><option value="">Todas as localizações</option></select>
+          <select id="customsFilter"><option value="">Todos os status desembaraço</option></select>
+        </div>
+        <div class="muted" style="margin-bottom:10px">Registros visíveis: <strong id="visibleCount">0</strong></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Nº Navio</th><th>Navio</th><th>Shipment</th><th>Container</th><th>Tipo</th><th>Transportadora</th>
+              <th>Status geral</th><th>Localização</th><th>Status desembaraço</th><th>ETA</th><th>ATA</th><th>Prev. Entrega</th>
+            </tr></thead>
+            <tbody id="trackerBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="grid2" id="sinistros">
+        <div class="card">
+          <h3>Sinistros</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>BL</th><th>Container</th><th>SPE</th><th>Transportadora</th><th>Ocorrência</th><th>Data</th><th>Valor NF</th><th>Valor reclamado</th><th>Status</th></tr></thead>
+              <tbody id="sinistrosBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="card"><h3>Ocorrências</h3><div class="bar-list" id="sinOccBars"></div></div>
+          <div class="card"><h3>Transportadoras com sinistro</h3><div class="bar-list" id="sinTransBars"></div></div>
+        </div>
+      </section>
+
+      <section class="card" id="demurrage">
+        <h3>Demurrage</h3>
+        <div class="muted" style="margin-bottom:10px">Valor total: <strong id="demTotal">—</strong> · Dias acumulados: <strong id="demDays">—</strong></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nº Navio</th><th>Navio</th><th>ETD</th><th>ETA</th><th>ATA</th><th>Qtd</th><th>Devolvidos</th><th>Dias</th><th>Total</th></tr></thead>
+            <tbody id="demurrageBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const fmt = new Intl.NumberFormat('pt-BR');
+const byId = (id) => document.getElementById(id);
+let DASH = {controlRows:[],sinistros:[],demurrage:[],topLocations:[],topTransporters:[],topCustoms:[],topGeneralStatus:[],sinTopOccurrences:[],sinTopTransporters:[],metrics:{},kpis:{}};
+
+function n(v){ return Number(v||0); }
+function t(v){ return (v ?? '').toString().trim(); }
+function excelDateToBR(v){
+  if(v==null || v==='') return '';
+  if(v instanceof Date) return v.toLocaleDateString('pt-BR');
+  if(typeof v === 'number'){
+    const d = XLSX.SSF.parse_date_code(v);
+    if(!d) return '';
+    return `${String(d.d).padStart(2,'0')}/${String(d.m).padStart(2,'0')}/${d.y}`;
+  }
+  const s = String(v);
+  return s.includes('T') ? new Date(s).toLocaleDateString('pt-BR') : s;
+}
+function moneyBR(v){
+  const num = Number(v||0);
+  return 'R$ ' + num.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function setText(id,val){ byId(id).textContent = typeof val === 'number' ? fmt.format(val) : val; }
+function counter(arr){ const m={}; arr.filter(Boolean).forEach(x=>m[x]=(m[x]||0)+1); return m; }
+function topFromCounter(c,n=8){ return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([label,value])=>({label,value})); }
+function fillBarList(targetId, items){
+  const el = byId(targetId);
+  if(!items.length){ el.innerHTML = '<div class="muted">Sem dados</div>'; return; }
+  const max = Math.max(...items.map(i => Number(i.value||0)),1);
+  el.innerHTML = items.map(item => `
+    <div class="bar-row">
+      <div class="bar-label" title="${item.label}">${item.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(Number(item.value||0)/max)*100}%"></div></div>
+      <div class="bar-value">${fmt.format(item.value)}</div>
+    </div>
+  `).join('');
+}
+
+function updateOverview(){
+  const m = DASH.metrics, k=DASH.kpis;
+  setText('heroDelivered', n(m.delivered_worksite));
+  setText('heroFinalized', n(m.returned_finalized));
+  setText('heroIncidents', n(m.incidents));
+  setText('heroDemurrage', k.demurrageTotal || 'R$ 0,00');
+  setText('kProject', n(m.project_total));
+  setText('kPending', n(m.pending_shipment));
+  setText('kShipped', n(m.shipped));
+  setText('kPecem', n(m.pecem_confirmed));
+  setText('fOrigin', n(m.origin_exporter)); setText('fShanghai', n(m.shanghai_waiting)); setText('fSailing', n(m.sailing)); setText('fPecem', n(m.pecem_confirmed));
+  setText('fCustProcessing', n(m.customs_processing)); setText('fCustReleased', n(m.customs_released)); setText('fAwaiting', n(m.awaiting_schedule)); setText('fScheduled', n(m.scheduled_pickup));
+  setText('fFullTransit', n(m.full_in_transit)); setText('fPlant', n(m.at_plant)); setText('fWorksite', n(m.delivered_worksite)); setText('fReturned', n(m.returned_finalized));
+  fillBarList('locationBars', DASH.topLocations);
+  fillBarList('transporterBars', DASH.topTransporters);
+  fillBarList('customsBars', DASH.topCustoms);
+  fillBarList('generalBars', DASH.topGeneralStatus);
+  fillBarList('sinOccBars', DASH.sinTopOccurrences);
+  fillBarList('sinTransBars', DASH.sinTopTransporters);
+  setText('demTotal', k.demurrageTotal || 'R$ 0,00');
+  setText('demDays', n(k.demurrageDays||0));
+}
+
+function fillSelect(id, values){
+  const select = byId(id);
+  select.innerHTML = select.querySelector('option').outerHTML;
+  values.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v; opt.textContent = v;
+    select.appendChild(opt);
+  });
+}
+
+function renderTracker(){
+  const q = byId('searchInput').value.trim().toLowerCase();
+  const carrier = byId('carrierFilter').value;
+  const location = byId('locationFilter').value;
+  const customs = byId('customsFilter').value;
+  const filtered = DASH.controlRows.filter(r => {
+    const hay = [r.navio_no,r.navio,r.shipment_id,r.container,r.transportadora,r.status_geral,r.localizacao,r.status_desembaraco,r.tipo_container,r.comentario].filter(Boolean).join(' ').toLowerCase();
+    return (!q || hay.includes(q))
+      && (!carrier || r.transportadora === carrier)
+      && (!location || r.localizacao === location)
+      && (!customs || r.status_desembaraco === customs);
+  });
+  byId('visibleCount').textContent = fmt.format(filtered.length);
+  byId('trackerBody').innerHTML = filtered.slice(0,1200).map(r => `
+    <tr>
+      <td>${r.navio_no||''}</td><td>${r.navio||''}</td><td>${r.shipment_id||''}</td><td>${r.container||''}</td><td>${r.tipo_container||''}</td>
+      <td>${r.transportadora||''}</td><td>${r.status_geral||''}</td><td>${r.localizacao||''}</td><td>${r.status_desembaraco||''}</td>
+      <td>${r.eta||''}</td><td>${r.ata||''}</td><td>${r.prev_entrega||''}</td>
+    </tr>`).join('');
+}
+
+function renderSinistros(){
+  byId('sinistrosBody').innerHTML = DASH.sinistros.map(r => `
+    <tr><td>${r.bl||''}</td><td>${r.cntr||''}</td><td>${r.spe||''}</td><td>${r.transportadora||''}</td><td>${r.ocorrencia||''}</td><td>${r.data||''}</td><td>${r.valor_nf||''}</td><td>${r.valor_reclamado||''}</td><td>${r.status||''}</td></tr>
+  `).join('');
+}
+function renderDemurrage(){
+  byId('demurrageBody').innerHTML = DASH.demurrage.map(r => `
+    <tr><td>${r.navio_no||''}</td><td>${r.navio||''}</td><td>${r.etd||''}</td><td>${r.eta||''}</td><td>${r.ata||''}</td><td>${fmt.format(r.qtd||0)}</td><td>${fmt.format(r.devolvidos||0)}</td><td>${r.dias||0}</td><td>${r.total||''}</td></tr>
+  `).join('');
+}
+
+function attachFilters(){
+  ['searchInput','carrierFilter','locationFilter','customsFilter'].forEach(id=>{
+    byId(id).addEventListener('input', renderTracker);
+    byId(id).addEventListener('change', renderTracker);
+  });
+}
+
+attachFilters();
+
+document.getElementById('fileInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  byId('statusMsg').textContent = 'Lendo planilha...';
+  const buffer = await file.arrayBuffer();
+  const wb = XLSX.read(buffer, {type:'array'});
+  const getSheet = (name) => wb.Sheets[name];
+  const ops = getSheet('Painel Ops');
+  const control = getSheet('Control');
+  const sinistros = getSheet('Sinistros');
+  const demurrage = getSheet('Demurrage');
+  if(!ops || !control){
+    byId('statusMsg').textContent = 'Não encontrei as abas esperadas. Verifique os nomes: Painel Ops, Control, Sinistros e Demurrage.';
+    return;
+  }
+  const cell = (sheet, addr) => sheet[addr] ? sheet[addr].v : null;
+  const opsMetrics = {
+    project_total: cell(ops,'D5'),
+    pending_shipment: cell(ops,'G5'),
+    shipped: cell(ops,'J5'),
+    pecem_confirmed: cell(ops,'M5'),
+    delivered: cell(ops,'Q4'),
+    in_transit: cell(ops,'Q5'),
+    delivering_today: cell(ops,'Q6'),
+    empty_in_transit: cell(ops,'Q8'),
+    origin_exporter: cell(ops,'D12'),
+    shanghai_waiting: cell(ops,'G12'),
+    sailing: cell(ops,'J12'),
+    customs_processing: cell(ops,'D17'),
+    customs_released: cell(ops,'G17'),
+    awaiting_schedule: cell(ops,'J17'),
+    scheduled_pickup: cell(ops,'M17'),
+    full_in_transit: cell(ops,'D22'),
+    at_plant: cell(ops,'G22'),
+    delivered_worksite: cell(ops,'J22'),
+    returned_finalized: cell(ops,'D27'),
+    incidents: cell(ops,'G27')
+  };
+  const projectName = t(cell(ops,'C2')) || 'Painel Gerencial Premium';
+  byId('projectName').textContent = projectName;
+  const cjson = XLSX.utils.sheet_to_json(control, {header:1, defval:''});
+  const controlRows = cjson.slice(1).filter(r => t(r[1])).map(r => ({
+    navio_no: r[0], projeto:r[1], navio:r[3], invoice:r[4], shipment_id:r[7], container:r[12], tipo_container:r[14],
+    etd: excelDateToBR(r[16]), eta: excelDateToBR(r[17]), ata: excelDateToBR(r[18]), transportadora:t(r[19]),
+    status_geral:t(r[21]), localizacao:t(r[22]) === '00:00:00' ? 'N/A' : t(r[22]),
+    status_desembaraco:t(r[29]), status_armazenagem:t(r[30]), agenda_coleta:excelDateToBR(r[37]),
+    prev_entrega:excelDateToBR(r[40]), demurrage_total:r[66], demurrage_cobrar:r[68], comentario:t(r[69])
+  }));
+  const sjson = sinistros ? XLSX.utils.sheet_to_json(sinistros, {header:1, defval:''}) : [];
+  const sinRows = sjson.slice(1).filter(r => t(r[0])).map(r => ({
+    bl:r[0], cntr:r[1], spe:r[3], valor_nf:moneyBR(r[4]), valor_reclamado:moneyBR(r[5]),
+    transportadora:t(r[7]), ocorrencia:t(r[8]), data:excelDateToBR(r[9]), status:t(r[13]), indenizacao:t(r[14])
+  }));
+  const djson = demurrage ? XLSX.utils.sheet_to_json(demurrage, {header:1, defval:''}) : [];
+  const demRows = djson.slice(3).filter(r => t(r[2])).map(r => ({
+    navio_no:r[1], navio:r[2], etd:excelDateToBR(r[4]), eta:excelDateToBR(r[5]), ata:excelDateToBR(r[6]),
+    qtd:n(r[7]), devolvidos:n(r[8]), dias:Number(r[9]||0), total:moneyBR(r[10]), total_raw:Number(r[10]||0)
+  }));
+
+  DASH.metrics = opsMetrics;
+  DASH.controlRows = controlRows;
+  DASH.sinistros = sinRows;
+  DASH.demurrage = demRows;
+  DASH.topLocations = topFromCounter(counter(controlRows.map(r=>r.localizacao)),8);
+  DASH.topTransporters = topFromCounter(counter(controlRows.map(r=>r.transportadora)),8);
+  DASH.topCustoms = topFromCounter(counter(controlRows.map(r=>r.status_desembaraco)),6);
+  DASH.topGeneralStatus = topFromCounter(counter(controlRows.map(r=>r.status_geral)),6);
+  DASH.sinTopOccurrences = topFromCounter(counter(sinRows.map(r=>r.ocorrencia)),6);
+  DASH.sinTopTransporters = topFromCounter(counter(sinRows.map(r=>r.transportadora)),6);
+  DASH.kpis = {
+    totalRows: controlRows.length,
+    incidentRows: sinRows.length,
+    demurrageTotal: moneyBR(demRows.reduce((a,b)=>a+n(b.total_raw),0)),
+    demurrageDays: demRows.reduce((a,b)=>a+n(b.dias),0)
+  };
+
+  fillSelect('carrierFilter', [...new Set(controlRows.map(r=>r.transportadora).filter(Boolean))].sort());
+  fillSelect('locationFilter', [...new Set(controlRows.map(r=>r.localizacao).filter(Boolean))].sort());
+  fillSelect('customsFilter', [...new Set(controlRows.map(r=>r.status_desembaraco).filter(Boolean))].sort());
+
+  updateOverview();
+  renderTracker();
+  renderSinistros();
+  renderDemurrage();
+  byId('statusMsg').textContent = `Arquivo carregado: ${file.name}`;
+});
+</script>
+</body>
+</html>
