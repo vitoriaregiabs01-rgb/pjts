@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Premium</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#0b1729;
+  color:#fff;
+}
+.container {
+  display:flex;
+}
+.sidebar {
+  width:220px;
+  background:#081220;
+  padding:20px;
+}
+.sidebar h2 {
+  font-size:16px;
+  margin-bottom:20px;
+}
+.sidebar a {
+  display:block;
+  color:#ccc;
+  margin:10px 0;
+  text-decoration:none;
+}
+.sidebar a:hover {
+  color:#fff;
+}
+.content {
+  flex:1;
+  padding:20px;
+}
+.card {
+  background:#132540;
+  padding:20px;
+  margin-bottom:20px;
+  border-radius:10px;
+}
+.kpis {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+.kpi {
+  background:#1c355a;
+  padding:15px;
+  border-radius:10px;
+}
+.kpi h3 {
+  margin:0;
+  font-size:14px;
+  color:#ccc;
+}
+.kpi span {
+  font-size:24px;
+  font-weight:bold;
+}
+table {
+  width:100%;
+  border-collapse:collapse;
+}
+th, td {
+  padding:8px;
+  border-bottom:1px solid #333;
+  font-size:12px;
+}
+th {
+  color:#aaa;
+}
+input {
+  padding:8px;
+  margin-bottom:10px;
+  width:100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+<h2>Dashboard</h2>
+<a href="#">Overview</a>
+<a href="#">Tracker</a>
+<a href="#">Sinistros</a>
+<a href="#">Demurrage</a>
+</div>
+
+<div class="content">
+
+<div class="card">
+<h1>Painel Gerencial</h1>
+<p>Dashboard executivo simplificado</p>
+</div>
+
+<div class="kpis">
+<div class="kpi">
+<h3>Projeto total</h3>
+<span id="total">0</span>
+</div>
+
+<div class="kpi">
+<h3>Embarcados</h3>
+<span id="shipped">0</span>
+</div>
+
+<div class="kpi">
+<h3>Entregues</h3>
+<span id="delivered">0</span>
+</div>
+
+<div class="kpi">
+<h3>Sinistros</h3>
+<span id="incidents">0</span>
+</div>
+</div>
+
+<div class="card">
+<h2>Tracker</h2>
+
+<input id="search" placeholder="Buscar...">
+
+<table>
+<thead>
+<tr>
+<th>Navio</th>
+<th>Shipment</th>
+<th>Container</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="table"></tbody>
+
+</table>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// MOCK DATA (substitui depois pelo seu Excel convertido)
+const data = [
+{navio:"MSC", shipment:"S1", container:"C1", status:"Transit"},
+{navio:"MAERSK", shipment:"S2", container:"C2", status:"Delivered"},
+{navio:"COSCO", shipment:"S3", container:"C3", status:"Pending"}
+];
+
+// KPIs
+document.getElementById("total").innerText = data.length;
+document.getElementById("shipped").innerText = 2;
+document.getElementById("delivered").innerText = 1;
+document.getElementById("incidents").innerText = 0;
+
+// render table
+function render(rows){
+  const tbody = document.getElementById("table");
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.navio}</td>
+      <td>${r.shipment}</td>
+      <td>${r.container}</td>
+      <td>${r.status}</td>
+    </tr>
+  `).join("");
+}
+
+render(data);
+
+// search
+document.getElementById("search").addEventListener("input", e=>{
+  const val = e.target.value.toLowerCase();
+  const filtered = data.filter(r =>
+    Object.values(r).join(" ").toLowerCase().includes(val)
+  );
+  render(filtered);
+});
+
+</script>
+
+</body>
+</html>
